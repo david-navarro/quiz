@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a3a6b">
+<title>Quiz GR-IN-04 · Grua Municipal Barcelona</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1a3a6b 0%, #2a5599 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 600px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    text-align: center;
+    padding: 20px 0;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 13px;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+
+  /* === PANTALLA INICIO === */
+  .screen {
+    background: #fff;
+    color: #1a3a6b;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: #1a3a6b;
+  }
+  .screen p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #555;
+    margin-bottom: 16px;
+  }
+  .modes {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .mode-card {
+    background: #f0f4fa;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: #1a3a6b;
+    font-family: inherit;
+    width: 100%;
+  }
+  .mode-card:hover, .mode-card:active {
+    border-color: #2a5599;
+    transform: translateY(-2px);
+    background: #e3ecf7;
+  }
+  .mode-card .mode-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .mode-card .mode-desc {
+    font-size: 13px;
+    color: #666;
+  }
+  .mode-card .mode-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+
+  /* === STATS === */
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .stats-row .stat { text-align: center; }
+  .stats-row .stat-value { font-size: 18px; font-weight: 700; display: block; }
+  .stats-row .stat-label { opacity: 0.8; font-size: 11px; }
+
+  /* === QUIZ === */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #666;
+  }
+  .quiz-progress-bar {
+    height: 6px;
+    background: #e0e6ef;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2a5599, #4a7bc8);
+    transition: width 0.3s;
+  }
+  .question {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+    color: #1a3a6b;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .option {
+    background: #f5f7fb;
+    border: 2px solid #e0e6ef;
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #333;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #2a5599;
+    background: #e8eef9;
+  }
+  .option.correct {
+    background: #d4f5dc !important;
+    border-color: #2ecc71 !important;
+    color: #1a5d2e;
+  }
+  .option.wrong {
+    background: #fde0e0 !important;
+    border-color: #e74c3c !important;
+    color: #8b2020;
+  }
+  .option:disabled { cursor: default; }
+  .option .letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: #2a5599;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 10px;
+  }
+  .option.correct .letter { background: #2ecc71; }
+  .option.wrong .letter { background: #e74c3c; }
+
+  .feedback {
+    background: #fff8dc;
+    border-left: 4px solid #d4a017;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #555;
+    margin-top: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s;
+  }
+  .feedback.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .feedback strong { color: #1a3a6b; }
+
+  .btn {
+    background: #1a3a6b;
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    width: 100%;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn:hover, .btn:active { background: #2a5599; transform: translateY(-1px); }
+  .btn-secondary { background: #95a5a6; }
+  .btn-secondary:hover { background: #7f8c8d; }
+
+  /* === RESULTADO === */
+  .result-screen { text-align: center; }
+  .result-score {
+    font-size: 56px;
+    font-weight: 800;
+    color: #1a3a6b;
+    margin: 16px 0 4px;
+  }
+  .result-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+  }
+  .result-emoji { font-size: 48px; margin-bottom: 10px; }
+  .result-message {
+    background: #f0f4fa;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 16px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1a3a6b;
+  }
+  .result-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .result-stat {
+    background: #f0f4fa;
+    padding: 12px;
+    border-radius: 8px;
+  }
+  .result-stat-value { font-size: 22px; font-weight: 700; color: #1a3a6b; }
+  .result-stat-label { font-size: 11px; color: #666; text-transform: uppercase; }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.6;
+    padding: 16px 0;
+    margin-top: auto;
+  }
+
+  /* === RESPONSIVE TWEAKS === */
+  @media (max-width: 380px) {
+    .screen { padding: 18px; }
+    .question { font-size: 15px; }
+    .option { font-size: 13px; padding: 12px 14px; }
+    header h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🚛 Quiz GR-IN-04</h1>
+    <p>Grua Municipal Barcelona · Preparació de la prova</p>
+  </header>
+
+  <!-- PANTALLA INICIO -->
+  <div id="screen-home" class="screen">
+    <h2>Hola! 👋</h2>
+    <p>Tria un mode i comença a entrenar. Les preguntes són extretes de la instrucció <strong>GR-IN-04 (2026)</strong>.</p>
+
+    <div class="modes">
+      <button class="mode-card" onclick="startQuiz('quick')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-title">Ràpid (10 preguntes)</div>
+        <div class="mode-desc">Mode ideal per omplir 3 minuts d'espera. Preguntes aleatòries.</div>
+      </button>
+      <button class="mode-card" onclick="startQuiz('full')">
+        <div class="mode-icon">🎯</div>
+        <div class="mode-title">Complet (50 preguntes)</div>
+        <div class="mode-desc">Tot el banc de preguntes. Tipus examen real.</div>
+      </button>
+      <button class="mode-card" onclick="startQuiz('codes')">
+        <div class="mode-icon">🔤</div>
+        <div class="mode-title">Codis AU/SB/DN/DI/FM</div>
+        <div class="mode-desc">Sessió focalitzada en els codis de no finalització.</div>
+      </button>
+      <button class="mode-card" onclick="startQuiz('numbers')">
+        <div class="mode-icon">🔢</div>
+        <div class="mode-title">Xifres i articles</div>
+        <div class="mode-desc">Tonelades, km/h, cingles, minuts, articles legals.</div>
+      </button>
+    </div>
+
+    <div class="stats-row" id="stats-row" style="display:none;">
+      <div class="stat">
+        <span class="stat-value" id="stat-played">0</span>
+        <span class="stat-label">Jugades</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-best">—</span>
+        <span class="stat-label">Millor %</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-streak">0</span>
+        <span class="stat-label">Ratxa actual</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA QUIZ (oculta) -->
+  <div id="screen-quiz" class="screen" style="display:none;">
+    <div class="quiz-header">
+      <span id="quiz-counter">Pregunta 1 de 10</span>
+      <span id="quiz-score">✓ 0 · ✗ 0</span>
+    </div>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quiz-progress"></div>
+    </div>
+    <div class="question" id="quiz-question"></div>
+    <div class="options" id="quiz-options"></div>
+    <div class="feedback" id="quiz-feedback"></div>
+    <button class="btn" id="quiz-next" style="display:none;" onclick="nextQuestion()">Següent →</button>
+    <button class="btn btn-secondary" onclick="goHome()" style="margin-top:8px;">Sortir</button>
+  </div>
+
+  <!-- PANTALLA RESULTADO (oculta) -->
+  <div id="screen-result" class="screen result-screen" style="display:none;">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <h2 id="result-title">Resultat</h2>
+    <div class="result-score" id="result-score">0%</div>
+    <div class="result-label" id="result-label">0 de 0 correctes</div>
+    <div class="result-message" id="result-message"></div>
+    <div class="result-detail">
+      <div class="result-stat">
+        <div class="result-stat-value" id="result-correct">0</div>
+        <div class="result-stat-label">Correctes</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-value" id="result-wrong">0</div>
+        <div class="result-stat-label">Incorrectes</div>
+      </div>
+    </div>
+    <button class="btn" onclick="goHome()">Tornar al menú</button>
+  </div>
+
+  <footer>Material d'estudi · No oficial · Fet amb 💙 per Dave</footer>
+</div>
+
+<script>
+// =================== BANC DE PREGUNTES ===================
+const QUESTIONS = [
+  // --- Vehicle grua ---
+  { cat:'vehicle', q:"Quina és la Massa Màxima Autoritzada (MMA) d'una grua polivalent?",
+    o:["3,5 t","5,0 t","6,5 t","7,5 t"], a:2,
+    e:"Les dues tipologies de grua (polivalent i doble cabina) tenen una MMA de 6,5 t." },
+  { cat:'numbers', q:"Quina velocitat màxima pot assolir una grua amb la presa de força hidràulica activada?",
+    o:["5 km/h","10 km/h","20 km/h","30 km/h"], a:1,
+    e:"Amb la presa de força hidràulica activada, la velocitat màxima és 10 km/h." },
+  { cat:'vehicle', q:"Quants seients té la cabina d'una grua polivalent?",
+    o:["Una fila","Dues files","Tres files","Depèn del model"], a:0,
+    e:"La polivalent té una sola fila de seients; la doble cabina en té dues." },
+  { cat:'numbers', q:"Quina és la càrrega màxima de la grua d'elevació a 3,06 m?",
+    o:["475 kg","915 kg","3.500 kg","6.500 kg"], a:1,
+    e:"475 kg a 5,72 m i 915 kg a 3,06 m. El cabrestant elèctric arriba a 3.500 kg." },
+  { cat:'vehicle', q:"Una grua de doble cabina pot transportar motos a la plataforma?",
+    o:["Sí, fins a 3","Sí, fins a 2","Sí, només una","No, només VMP"], a:3,
+    e:"La doble cabina no té grua d'elevació i només admet VMP a la plataforma." },
+  { cat:'vehicle', q:"Quin element del vehicle grua serveix per aixecar manualment turismes en diversos punts per facilitar l'enganxament?",
+    o:["La pluma","El gat","Les rodetes","Les potes extensibles"], a:1,
+    e:"El gat aixeca manualment turismes i té rodes petites per desplaçar-los un cop elevats." },
+  { cat:'vehicle', q:"Quan s'utilitzen les potes extensibles?",
+    o:["Sempre que s'enganxa un vehicle de 4 rodes","Per minimitzar el risc de bolcar en hissar motos pesades","Per estabilitzar la grua en pendents","Només en serveis prioritaris"], a:1,
+    e:"Les potes extensibles són exclusives de polivalents i minimitzen el risc de bolcada en hissar motocicletes pesades." },
+  { cat:'vehicle', q:"Quin és l'ordre correcte per activar el sistema hidràulic?",
+    o:["Polsador → interruptor → desembragar → aturat","Aturat → interruptor → desembragar → polsador","Aturat → desembragar → interruptor → polsador","Desembragar → aturat → polsador → interruptor"], a:1,
+    e:"Ordre: 1) vehicle aturat, 2) interruptor de corrent, 3) desembragar fins al fons, 4) polsador d'accionament." },
+  { cat:'vehicle', q:"Què són les 'rodetes'?",
+    o:["Les rodes de recanvi del vehicle grua","Carros que s'enganxen a les rodes posteriors dels vehicles remolcats de 4 rodes","Sistema de senyalització lluminosa","Petites rodes que té el gat"], a:1,
+    e:"Carros que s'enganxen a les rodes posteriors per permetre transport segur independentment del fre o la marxa engranada." },
+  { cat:'vehicle', q:"Quin element del vehicle grua és el suport mòbil de la matrícula?",
+    o:["L'aeri","La pluma","El gat","El cabrestant"], a:0,
+    e:"L'aeri suporta la matrícula del vehicle grua de manera visible quan es remolca un vehicle de 4 rodes." },
+
+  // --- Comunicació ---
+  { cat:'comms', q:"Quina és l'eina principal de comunicació del POG?",
+    o:["L'emissora de ràdio","El telèfon mòbil","La tablet","El walkie-talkie"], a:2,
+    e:"La tablet és l'element principal. L'emissora és complementària i el telèfon serveix de suport." },
+  { cat:'comms', q:"Què passa amb les trucades del telèfon corporatiu del POG?",
+    o:["Es poden fer trucades lliurement","Només es poden rebre comunicacions del SCO i fer trucades programades","Només serveix per a missatges de text","Funciona només dins del dipòsit"], a:1,
+    e:"Els telèfons corporatius només reben comunicació del SCO i no es poden fer trucades no programades." },
+  { cat:'comms', q:"Quina aplicació es consulta per verificar si un vehicle té tiquet vigent d'Àrea Verda, Blava o DUM?",
+    o:["La tablet directament","Apparkb / AreaDUM","La pàgina web de l'Ajuntament","El SCO"], a:1,
+    e:"Per a zones blava, verda i DUM es consulten Apparkb/AreaDUM. Apparkb també per a zones de residents." },
+
+  // --- Tipus de serveis ---
+  { cat:'services', q:"De quin color apareix a la tablet un servei prioritari?",
+    o:["Vermell","Gris","Blau","Rosa"], a:3,
+    e:"Icona rosa amb so d'alerta. Obligatori acceptar i atendre primer." },
+  { cat:'services', q:"Què indica el cercle de temps de color vermell d'un servei?",
+    o:["Servei recent (≤15 min)","Servei amb 15-30 min","Servei amb més de 30 min","Servei cancel·lat"], a:2,
+    e:"Cercle verd ≤15 min, taronja 15-30 min, vermell >30 min." },
+  { cat:'services', q:"Quin tipus de servei es mostra amb una icona grisa?",
+    o:["Prioritari","VA (Vigilant d'Àrea)","IG (Iniciativa Grua)","Servei autoritzat"], a:2,
+    e:"IG creats pel POG mentre circula = icona grisa. VA = blaus, prioritaris = rosats, autorització UDIG = marca verda." },
+  { cat:'services', q:"Què significa una icona amb la lletra 'M' a la tablet?",
+    o:["Servei marcat per a revisió","Servei mòbil","Servei múltiple: més d'un vehicle en infracció a la mateixa zona","Servei prioritari de motocicleta"], a:2,
+    e:"La 'M' indica serveis múltiples. En clicar es desplega la llista de tots els vehicles associats." },
+  { cat:'numbers', q:"Quants serveis es poden tenir reservats simultàniament com a màxim?",
+    o:["1","2","3","5"], a:2,
+    e:"Màxim 3 serveis reservats simultàniament, dins del radi que ho permeti." },
+
+  // --- Fotos ---
+  { cat:'numbers', q:"Quin és el màxim de fotos d'infracció que es poden fer?",
+    o:["3","4","5","No hi ha màxim"], a:2,
+    e:"Màxim 5 fotos: tauler, matrícula visible, senyal de prohibició amb vehicle i panoràmica." },
+  { cat:'photos', q:"En les fotos de danys, què és obligatori que aparegui en una d'elles?",
+    o:["La matrícula","El triangle","L'agent de la GU","La targeta del POG"], a:1,
+    e:"En una de les fotos ha d'aparèixer el triangle. Una foto també s'ha de fer després de l'autorització de la GU." },
+  { cat:'photos', q:"Quan no funciona el sistema de fotografia, què cal emplenar?",
+    o:["L'informe d'incidència","El Part Amistós","El Tríptic","El full de servei manual"], a:2,
+    e:"Si el sistema de fotografia no funciona, s'emplena el Tríptic en paper." },
+
+  // --- Codis ---
+  { cat:'codes', q:"El propietari arriba abans que la grua iniciï la marxa, amb el vehicle ja autoritzat i físicament manipulat. Quin codi s'aplica?",
+    o:["AU","SB","DN","DI"], a:3,
+    e:"DI (Desenganxament tocat). Cal foto del vehicle sobre les pales o amb rodetes." },
+  { cat:'codes', q:"El propietari arriba, el vehicle ja està denunciat i autoritzat, però la grua encara no l'ha manipulat. Codi?",
+    o:["AU","SB","DN","DI"], a:2,
+    e:"DN (Desenganxament No tocat): autoritzat però sense manipulació física." },
+  { cat:'codes', q:"La grua arriba al servei i el vehicle infractor ja no hi és. Codi?",
+    o:["AU","SB","DN","FM"], a:0,
+    e:"AU (Absent): el vehicle ja no hi és en arribar la grua." },
+  { cat:'codes', q:"El propietari s'endú el vehicle abans que la UDIG hagi autoritzat la retirada. Codi?",
+    o:["AU","SB","DN","DI"], a:1,
+    e:"SB (S'absenta): propietari s'endú el vehicle abans de tenir autorització UDIG." },
+  { cat:'codes', q:"No es pot fer l'enganxament físic per qualsevol motiu (pes excessiu, dimensions...). Codi?",
+    o:["AU","SB","FM","DN"], a:2,
+    e:"FM (Falta de Mitjans). Cal contactar amb SCO o encarregat i incloure-ho a observacions." },
+
+  // --- Enganxament 4 rodes ---
+  { cat:'hookup', q:"Per quina part s'ha d'enganxar sempre un vehicle de 4 rodes?",
+    o:["Per la part posterior","Per la part davantera","Pel lateral dret","Indistintament"], a:1,
+    e:"Sempre per davant (art. 239 CC). Només temporalment per darrere per treure'l d'un emplaçament difícil." },
+  { cat:'hookup', q:"En quin dels següents casos NO és obligatori utilitzar rodetes en un vehicle de 4 rodes?",
+    o:["Fre de mà accionat","Marxa posada amb tracció posterior","Vehicle amb canvi manual sense marxa i sense fre de mà","Vehicle 4x4"], a:2,
+    e:"Sense fre, sense marxa i sense tracció a posterior, no calen rodetes." },
+  { cat:'numbers', q:"Quantes cingles tensores són OBLIGATÒRIES com a mínim per al transport segur d'un vehicle de 4 rodes?",
+    o:["Cap","Una","Dues","Quatre"], a:1,
+    e:"Mínim una cingla tensora sobre un dels pneumàtics col·locats a les pales." },
+  { cat:'hookup', q:"Qui realitza la foto de validació de la cingla tensora col·locada?",
+    o:["El conductor","L'operador o auxiliar","La Guàrdia Urbana","El SCO"], a:1,
+    e:"L'operador o auxiliar fa la foto del conjunt instal·lat per a tots els serveis de 4 rodes." },
+  { cat:'hookup', q:"Què està totalment prohibit fer durant l'operativa prèvia a l'enganxament d'un vehicle de 4 rodes?",
+    o:["Inspeccionar l'interior","Obrir portes, accedir a l'interior o treure les marxes des de sota","Protegir elements de la carrosseria","Fer fotos al voltant"], a:1,
+    e:"Totalment prohibit manipular el vehicle obrint portes, accedint a l'interior o traient les marxes des de sota." },
+  { cat:'hookup', q:"Què cal fer si en la inspecció ocular es detecta un animal domèstic a l'interior?",
+    o:["Avortar la retirada","Esperar al propietari","Procedir amb la retirada i avisar el dipòsit","Trucar a la policia"], a:2,
+    e:"S'avorta només si hi ha persones. Amb animals, es retira i s'avisa el personal administratiu del dipòsit." },
+
+  // --- Articles legals ---
+  { cat:'numbers', q:"Quin article del Codi de Circulació regula l'enganxament per la part davantera?",
+    o:["Art. 7.1","Art. 39","Art. 239","Art. 7.1 a)"], a:2,
+    e:"Art. 239 CC: les rodes del remolcat segueixen trajectòria anàloga a la del tractor." },
+  { cat:'numbers', q:"Què regula l'article 7.1 a) del Reglament General de Circulació en l'àmbit de la grua?",
+    o:["L'enganxament per la part davantera","L'ús dels llums d'emergència quan s'interromp o obstaculitza la circulació","La velocitat màxima de la grua","L'obligatorietat del cinturó"], a:1,
+    e:"Llums d'emergència només per indicar la situació quan s'interromp o obstaculitza la circulació." },
+
+  // --- Casos especials ---
+  { cat:'hookup', q:"Què cal fer davant un vehicle comercial de més de 5 m molt carregat que pot trencar les pales?",
+    o:["Enganxar-lo amb molta cura","Demanar ajuda a una segona grua","Marcar el servei com a FM i proposar immobilització o reassignació a grua externa","Cridar la Guàrdia Urbana"], a:2,
+    e:"FM amb resolució alternativa: immobilitzar (parany) o reassignar a grua externa." },
+  { cat:'hookup', q:"On es transporten sempre els VMP (bicicletes, patinets)?",
+    o:["A l'interior de la cabina","Sobre la plataforma de treball","A les pales","A la grua d'elevació"], a:1,
+    e:"Sempre sobre la plataforma, mai dins la cabina. Subjecció amb cingles." },
+  { cat:'hookup', q:"Quin tipus de grua és preferible per retirar una bicicleta elèctrica de pes elevat?",
+    o:["Doble cabina","Polivalent","Indistintament","Externa sempre"], a:1,
+    e:"Bicis/patinets elèctrics pesats: preferentment polivalent. Si no n'hi ha, notificar al SCO." },
+  { cat:'hookup', q:"Per què és recomanable deixar el cavallet de la moto desplegat cap a l'exterior durant el transport?",
+    o:["Per protegir el cavallet","Perquè en cas que la subjecció falli, la moto caigui cap a la part interior de la coberta","Per facilitar la descàrrega","Perquè ho exigeix el fabricant"], a:1,
+    e:"El cavallet exterior fa que en cas de fallada, la moto caigui cap a l'interior de la coberta." },
+  { cat:'hookup', q:"Quan ha de fer-se l'enganxament físic d'un vehicle?",
+    o:["Sempre que el POG ho consideri oportú","Un cop es disposa de l'autorització per a la retirada","Abans de fer les fotos de danys","Quan el SCO doni l'ordre per ràdio"], a:1,
+    e:"Un cop es disposa de l'autorització, de manera diligent i amb cura." },
+
+  // --- Seguretat / circulació ---
+  { cat:'safety', q:"Quan és obligatori fer servir el cinturó de seguretat?",
+    o:["Només el conductor","Només quan hi ha vehicle remolcat","Tant el conductor com l'operador durant la circulació","En autopista i vies ràpides"], a:2,
+    e:"Cinturó obligatori per conductor i operador durant la circulació." },
+  { cat:'safety', q:"Quan és obligatori per llei circular amb les barres anticolisió posteriors abaixades?",
+    o:["Sempre","Sempre que no s'estigui remolcant un vehicle amb les pales","Només a partir de cert nivell de tràfic","Mai, només són decoratives"], a:1,
+    e:"Per llei, barres anticolisió abaixades sempre que no es remolqui amb les pales." },
+
+  // --- Retén i jornada ---
+  { cat:'numbers', q:"Quina és la durada del retén?",
+    o:["15 minuts","20 minuts","25 minuts","30 minuts"], a:2,
+    e:"25 minuts de descans. Es sol·licita generalment en entrar al dipòsit amb un vehicle enganxat." },
+  { cat:'shift', q:"Qui pot autoritzar un retén quan no s'entra a dipòsit amb un vehicle enganxat?",
+    o:["El SCO automàticament","L'encarregat","El conductor mateix","La Guàrdia Urbana"], a:1,
+    e:"Excepte casos excepcionals, el retén l'autoritza l'encarregat." },
+
+  // --- Incidències ---
+  { cat:'incidents', q:"Què fa el POG si detecta una avaria greu al vehicle grua?",
+    o:["Continua treballant amb precaució","Tanca torn de la grua avariada, n'obre un de nou amb un altre vehicle i informa l'encarregat","Truca directament al mecànic","Espera al final de jornada"], a:1,
+    e:"Tanca torn antic, inicia un nou amb altre vehicle, informa l'encarregat i registra l'avaria a la tablet." },
+  { cat:'incidents', q:"Què cal fer si es causen danys a un vehicle durant el procés de retirada?",
+    o:["Comunicar-ho verbalment al final","Informar per escrit utilitzant el formulari d'incidències accident","Pagar la reparació al moment","Esborrar les fotos de danys"], a:1,
+    e:"Obligatori informar per escrit amb formulari d'incidències accident i al personal administratiu." },
+  { cat:'incidents', q:"Davant una agressió amb necessitat d'assistència mèdica, quan es denuncien els fets?",
+    o:["Immediatament abans de l'assistència","Immediatament després de rebre l'assistència mèdica","Al final de la jornada","L'endemà"], a:1,
+    e:"Amb assistència mèdica, denúncia immediatament després. Sense assistència però volent denunciar, al final de la jornada." },
+  { cat:'incidents', q:"En un accident de circulació amb tercers afectats, quin formulari s'emplena si hi ha acord?",
+    o:["Formulari d'incidències accident","Tríptic","Part Amistós d'Accidents","Full de servei manual"], a:2,
+    e:"Part Amistós d'Accidents si hi ha acord entre les dues parts." },
+
+  // --- Finalització ---
+  { cat:'shift', q:"Què ha de fer el conductor en finalitzar la jornada?",
+    o:["Tancar el dipòsit","Recollir material, netejar interior, deixar carregant dispositius, deixar les claus i entregar tickets de repostatge","Fer fotos perimetrals del vehicle","Sol·licitar el retén"], a:1,
+    e:"El conductor recull material, neteja interior, deixa carregant, deixa claus, entrega tickets i evita reserva de combustible." },
+  { cat:'shift', q:"Qui s'encarrega de les fotos perimetrals del vehicle grua a la finalització de jornada?",
+    o:["El conductor","L'operador o auxiliar","Conjuntament","El SCO via càmeres del dipòsit"], a:1,
+    e:"L'operador o auxiliar fa les fotos perimetrals i les desa a 'Altres'." },
+
+  // --- Dipòsit / paranys ---
+  { cat:'deposit', q:"En el descotxament, què introdueix el POG a la tablet?",
+    o:["El codi de l'incidència","El número de plaça","El nom del propietari","La matrícula del vehicle grua"], a:1,
+    e:"El POG prem 'descotxament', introdueix el número de plaça i prem ACCEPTAR." },
+  { cat:'deposit', q:"On es col·loca el parany (immobilitzador) per defecte?",
+    o:["A qualsevol roda","A la roda de tracció del vehicle, o al remolc/tractor segons indiqui la GU o SCO","Només a la roda davantera esquerra","A les dues rodes posteriors"], a:1,
+    e:"A la roda de tracció del vehicle denunciat, o al remolc/tractor segons indiquin GU o SCO." },
+];
+
+// =================== ESTAT ===================
+let state = {
+  mode: null,
+  questions: [],
+  current: 0,
+  correct: 0,
+  wrong: 0,
+  answered: false
+};
+
+// =================== STATS (localStorage) ===================
+function loadStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem('grin04_stats') || '{}');
+    return { played: s.played||0, best: s.best||null, streak: s.streak||0 };
+  } catch(e) { return { played:0, best:null, streak:0 }; }
+}
+function saveStats(stats) {
+  try { localStorage.setItem('grin04_stats', JSON.stringify(stats)); } catch(e) {}
+}
+function refreshStats() {
+  const s = loadStats();
+  const row = document.getElementById('stats-row');
+  if (s.played > 0) {
+    row.style.display = 'flex';
+    document.getElementById('stat-played').textContent = s.played;
+    document.getElementById('stat-best').textContent = s.best !== null ? s.best + '%' : '—';
+    document.getElementById('stat-streak').textContent = s.streak;
+  }
+}
+
+// =================== LÒGICA ===================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(mode) {
+  state.mode = mode;
+  let pool;
+  if (mode === 'quick') pool = shuffle(QUESTIONS).slice(0, 10);
+  else if (mode === 'full') pool = shuffle(QUESTIONS).slice(0, 50);
+  else if (mode === 'codes') pool = shuffle(QUESTIONS.filter(q => q.cat === 'codes'));
+  else if (mode === 'numbers') pool = shuffle(QUESTIONS.filter(q => q.cat === 'numbers'));
+
+  state.questions = pool;
+  state.current = 0;
+  state.correct = 0;
+  state.wrong = 0;
+
+  document.getElementById('screen-home').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'flex';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  state.answered = false;
+  document.getElementById('quiz-counter').textContent = `Pregunta ${state.current + 1} de ${state.questions.length}`;
+  document.getElementById('quiz-score').textContent = `✓ ${state.correct} · ✗ ${state.wrong}`;
+  document.getElementById('quiz-progress').style.width = `${(state.current / state.questions.length) * 100}%`;
+  document.getElementById('quiz-question').textContent = q.q;
+
+  const optsDiv = document.getElementById('quiz-options');
+  optsDiv.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${'abcd'[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('quiz-feedback').classList.remove('show');
+  document.getElementById('quiz-feedback').innerHTML = '';
+  document.getElementById('quiz-next').style.display = 'none';
+}
+
+function selectAnswer(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach((o, i) => {
+    o.disabled = true;
+    if (i === q.a) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+  });
+
+  const isLast = state.current === state.questions.length - 1;
+  if (idx === q.a) {
+    state.correct++;
+    showFeedback(`<strong>✓ Correcte!</strong> ${q.e}`);
+  } else {
+    state.wrong++;
+    showFeedback(`<strong>✗ Resposta correcta: ${'abcd'[q.a]})</strong> ${q.e}`);
+  }
+  document.getElementById('quiz-score').textContent = `✓ ${state.correct} · ✗ ${state.wrong}`;
+
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.textContent = isLast ? 'Veure resultat →' : 'Següent →';
+  nextBtn.style.display = 'block';
+}
+
+function showFeedback(html) {
+  const f = document.getElementById('quiz-feedback');
+  f.innerHTML = html;
+  setTimeout(() => f.classList.add('show'), 50);
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'flex';
+
+  const total = state.questions.length;
+  const pct = Math.round((state.correct / total) * 100);
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('result-label').textContent = `${state.correct} de ${total} correctes`;
+  document.getElementById('result-correct').textContent = state.correct;
+  document.getElementById('result-wrong').textContent = state.wrong;
+
+  let emoji, msg, title;
+  if (pct === 100) {
+    emoji = '🏆'; title = 'Perfecte!';
+    msg = "Has clavat totes les preguntes. Estàs preparat per a la prova.";
+  } else if (pct >= 85) {
+    emoji = '🎉'; title = 'Excel·lent!';
+    msg = "Domini molt sòlid del temari. Revisa només les que has fallat.";
+  } else if (pct >= 70) {
+    emoji = '👍'; title = 'Bé!';
+    msg = "Vas pel bon camí. Repassa les fitxes de les preguntes errades.";
+  } else if (pct >= 50) {
+    emoji = '💪'; title = 'A seguir!';
+    msg = "Aprovat just. Una mica més de repàs i fixo segur.";
+  } else {
+    emoji = '📚'; title = 'A repassar!';
+    msg = "Toca tornar al PDF i a les fitxes. La pràctica fa el mestre.";
+  }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  // actualitzar stats
+  const stats = loadStats();
+  stats.played++;
+  if (stats.best === null || pct > stats.best) stats.best = pct;
+  if (pct >= 70) stats.streak++; else stats.streak = 0;
+  saveStats(stats);
+}
+
+function goHome() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-home').style.display = 'flex';
+  refreshStats();
+}
+
+// init
+refreshStats();
+</script>
+</body>
+</html>
